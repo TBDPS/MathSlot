@@ -62,15 +62,15 @@
 }
 
 .mathslot-obsidian-modal .ms-studio .ribbon-tile {
-  width: 54px !important;
-  height: 46px !important;
-  padding: 3px !important;
+  width: 58px !important;
+  height: 50px !important;
+  padding: 0 !important;
   margin: 0 !important;
   box-shadow: none !important;
 }
 
 .mathslot-obsidian-modal .ms-studio .sub-tile {
-  padding: 2px 3px !important;
+  padding: 0 !important;
   margin: 0 !important;
   box-shadow: none !important;
 }
@@ -81,10 +81,7 @@
 }
 
 .mathslot-dock-panel .dock-tile {
-  width: 46px !important;
-  height: 34px !important;
-  min-width: 46px !important;
-  padding: 2px !important;
+  padding: 0 !important;
   margin: 0 !important;
   box-shadow: none !important;
 }

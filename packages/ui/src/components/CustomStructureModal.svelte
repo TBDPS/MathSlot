@@ -200,6 +200,9 @@
 
   .modal {
     width: min(460px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    box-sizing: border-box;
     background: var(--ms-surface);
     border: 1px solid var(--ms-border);
     border-radius: var(--ms-radius-lg);
@@ -241,6 +244,8 @@
   }
 
   .field input {
+    width: 100%;
+    box-sizing: border-box;
     height: 35px;
     padding: 0 10px;
     border: 1px solid var(--ms-border);
@@ -266,7 +271,7 @@
 
   .two-col {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 10px;
   }
 

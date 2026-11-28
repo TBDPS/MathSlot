@@ -310,8 +310,8 @@
   }
 
   .modal {
-    width: min(470px, calc(100vw - 32px));
-    max-height: min(84vh, 640px);
+    width: min(580px, calc(100vw - 32px));
+    max-height: min(86vh, 660px);
     background: var(--ms-surface);
     border: 1px solid var(--ms-border);
     border-radius: var(--ms-radius-lg);
@@ -319,6 +319,7 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    box-sizing: border-box;
   }
 
   .modal-head {
@@ -329,14 +330,19 @@
     border-bottom: 1px solid var(--ms-border-subtle);
     font-size: 14px;
     font-weight: 600;
+    flex-shrink: 0;
   }
 
   .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
     padding: 14px 18px 18px;
     overflow-y: auto;
+    overflow-x: hidden;
     display: flex;
     flex-direction: column;
     gap: 12px;
+    box-sizing: border-box;
   }
 
   .close-btn {
@@ -347,6 +353,7 @@
     height: 26px;
     border-radius: 6px;
     cursor: pointer;
+    flex-shrink: 0;
   }
 
   .close-btn:hover {
@@ -357,13 +364,16 @@
     height: 1px;
     background: var(--ms-border-subtle);
     margin: 2px 0;
+    flex-shrink: 0;
   }
 
   .setting-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    min-width: 0;
   }
 
   .setting-label {
@@ -378,32 +388,44 @@
   .order-list {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 10px;
     padding: 10px 12px;
     border-radius: var(--ms-radius-md);
     background: var(--ms-bg);
     border: 1px solid var(--ms-border-subtle);
+    box-sizing: border-box;
+    min-width: 0;
   }
 
   .order-row {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    min-width: 0;
   }
 
   .order-name {
-    font-size: 12.5px;
+    font-size: 12px;
+    font-weight: 500;
     color: var(--ms-fg-muted);
-    white-space: nowrap;
   }
 
   .seg-group {
     display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
     padding: 2px;
     border-radius: 8px;
     background: var(--ms-surface-muted);
     border: 1px solid var(--ms-border-subtle);
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .order-row .seg-group {
+    display: flex;
+    width: 100%;
   }
 
   .seg-btn {
@@ -418,8 +440,12 @@
   }
 
   .seg-btn.compact {
+    flex: 1 1 auto;
     font-size: 11.5px;
-    padding: 3px 8px;
+    padding: 4px 8px;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.3;
   }
 
   .seg-btn.mono {
@@ -437,14 +463,22 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 14px;
     font-size: 13px;
     color: var(--ms-fg);
     cursor: pointer;
+    min-width: 0;
+  }
+
+  .toggle-row span {
+    min-width: 0;
+    line-height: 1.4;
   }
 
   .toggle-row input {
     width: 16px;
     height: 16px;
+    flex-shrink: 0;
     accent-color: var(--ms-accent);
     cursor: pointer;
   }

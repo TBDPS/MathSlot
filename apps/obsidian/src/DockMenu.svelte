@@ -12,7 +12,7 @@
     type LeaderKey,
     type Snippet,
   } from '@mathslot/core';
-  import { renderLatexPreview } from '@mathslot/ui';
+  import { fitMath, renderLatexPreview } from '@mathslot/ui';
 
   type RibbonCategory = CommandCategory | 'custom' | 'snippets';
 
@@ -26,7 +26,6 @@
     isDefault?: boolean;
     isBack?: boolean;
     isHot?: boolean;
-    isMatrix?: boolean;
     onClick: () => void;
   }
 
@@ -270,7 +269,6 @@
           tooltip: `${cmd.label}（${leaderKey} ${cmd.keys.join(' ')}${isDefault ? ` · 单按 ${leaderKey} ${activeGroup.key} 默认插入` : ''}${shorthand ? ` · 简写 ${shorthand}` : ''}）`,
           isDefault,
           isHot: leaderActive,
-          isMatrix: activeCategory === 'matrix',
           onClick: () => pickCommand(cmd.id),
         };
       }),
@@ -291,20 +289,24 @@
     onmousedown={(e) => e.preventDefault()}
     onclick={tile.onClick}
   >
+    <kbd class="dock-tile-key" class:is-hot={tile.isHot}>{tile.keyLabel}</kbd>
     {#if tile.iconId}
-      <span class="dock-tile-glyph" use:obsidianIcon={tile.iconId}></span>
+      <span class="dock-tile-glyph is-icon" use:obsidianIcon={tile.iconId}></span>
     {:else if tile.previewLatex}
-      <span class="dock-tile-glyph" class:is-matrix={tile.isMatrix}>
+      <span class="dock-tile-glyph" use:fitMath={tile.previewLatex}>
         {@html renderLatexPreview(tile.previewLatex, false)}
       </span>
     {/if}
-    <kbd class="dock-tile-key" class:is-hot={tile.isHot}>{tile.keyLabel}</kbd>
   </button>
 {/snippet}
 
 <div class="dock-menu-pane" bind:this={menuEl} role="toolbar" aria-label="快捷数学符号">
   {#if activeCategory && activeGroup}
-    <div class="dock-menu-grid">
+    <div
+      class="dock-menu-grid"
+      class:is-greek={activeCategory === 'greek'}
+      class:is-matrix={activeCategory === 'matrix' || activeCategory === 'custom' || activeCategory === 'snippets'}
+    >
       {#each submenuTiles as tile (tile.id)}
         {@render renderTile(tile)}
       {/each}
@@ -329,12 +331,12 @@
 <style>
   .dock-menu-pane {
     width: 100%;
-    height: 124px;
-    flex: 0 0 124px;
+    height: 146px;
+    flex: 0 0 146px;
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior: contain;
-    padding: 7px 12px;
+    padding: 8px 12px;
     box-sizing: border-box;
     background: var(--background-secondary);
     border-top: 1px solid var(--background-modifier-border);
@@ -348,7 +350,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 7px;
+    gap: 8px;
     width: 100%;
   }
 
@@ -357,47 +359,63 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 5px;
     width: 100%;
   }
 
   .dock-row-sep {
-    width: min(580px, 90%);
+    width: min(620px, 90%);
     height: 1px;
     background: var(--background-modifier-border);
     flex-shrink: 0;
   }
 
   .dock-menu-grid {
+    margin: auto 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, 46px);
-    grid-auto-rows: 34px;
+    grid-template-columns: repeat(auto-fill, 56px);
+    grid-auto-rows: 46px;
     gap: 4px;
     justify-content: center;
-    align-content: start;
+    align-content: center;
     width: 100%;
+  }
+
+  .dock-menu-grid.is-greek {
+    grid-template-columns: repeat(auto-fill, 46px);
+    grid-auto-rows: 36px;
+    gap: 4px;
+  }
+
+  .dock-menu-grid.is-matrix {
+    grid-template-columns: repeat(auto-fill, 78px);
+    grid-auto-rows: 52px;
+    gap: 5px;
   }
 
   .dock-tile {
     position: relative;
-    width: 46px;
-    height: 34px;
-    padding: 2px;
+    width: 50px;
+    height: 44px;
+    padding: 0;
     margin: 0;
     border: 1px solid var(--background-modifier-border);
-    border-radius: var(--radius-s, 4px);
+    border-radius: var(--radius-s, 5px);
     background: var(--background-primary);
     color: var(--text-normal);
     box-shadow: none;
     cursor: pointer;
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1px;
+    align-items: stretch;
+    justify-content: center;
     overflow: hidden;
     box-sizing: border-box;
     flex-shrink: 0;
+  }
+
+  .dock-menu-grid .dock-tile {
+    width: 100%;
+    height: 100%;
   }
 
   .dock-tile:hover {
@@ -417,8 +435,8 @@
   .dock-tile.is-category::after {
     content: '';
     position: absolute;
-    top: 3px;
-    right: 3px;
+    top: 4px;
+    right: 4px;
     width: 3px;
     height: 3px;
     border-radius: 50%;
@@ -428,50 +446,61 @@
 
   .dock-tile-glyph {
     width: 100%;
-    height: 17px;
+    height: 100%;
+    padding: 12px 3px 3px;
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 11px;
+    font-size: 12.5px;
     line-height: 1;
     color: var(--text-normal);
     overflow: hidden;
-    flex-shrink: 0;
+  }
+
+  .dock-menu-grid.is-greek .dock-tile-glyph {
+    padding: 10px 3px 2px;
+    font-size: 13px;
+  }
+
+  .dock-menu-grid.is-matrix .dock-tile-glyph {
+    padding: 12px 4px 3px;
+    font-size: 10.5px;
   }
 
   .dock-tile-glyph :global(.katex) {
     font-size: 1em;
+    flex-shrink: 0;
   }
 
-  .dock-tile-glyph.is-matrix :global(.katex) {
-    font-size: 9.5px;
-    transform: scale(0.44);
-    transform-origin: center center;
-  }
-
-  .dock-tile-glyph :global(svg) {
-    width: 12px;
-    height: 12px;
+  .dock-tile-glyph.is-icon :global(svg) {
+    width: 13px;
+    height: 13px;
     stroke-width: 2;
   }
 
   .dock-tile-key {
-    min-width: 14px;
-    height: 11px;
-    padding: 0 3px;
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    padding: 0 2px;
+    border: none;
     border-radius: 3px;
-    background: var(--background-secondary);
-    color: var(--text-muted);
+    background: transparent;
+    color: var(--text-faint);
     font-family: var(--font-monospace);
     font-size: 9px;
     font-weight: 600;
     line-height: 11px;
-    text-align: center;
-    flex-shrink: 0;
+    pointer-events: none;
+    z-index: 1;
   }
 
   .dock-tile-key.is-hot {
-    background: var(--interactive-accent);
-    color: var(--text-on-accent);
+    left: 3px;
+    padding: 0 3px;
+    background: color-mix(in srgb, var(--interactive-accent) 16%, transparent);
+    color: var(--interactive-accent);
+    font-weight: 700;
   }
 </style>

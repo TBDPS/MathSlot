@@ -11,6 +11,7 @@
     type LeaderKey,
     type Snippet,
   } from '@mathslot/core';
+  import { fitMath } from '../fitMath';
   import { renderLatexPreview } from '../katexRenderer';
 
   type RibbonCategory = CommandCategory | 'custom' | 'snippets';
@@ -196,7 +197,7 @@
             </button>
           {/if}
 
-          <span class="sub-hint">按对应键即插 · Esc 返回</span>
+          <span class="sub-hint">按左上角键位即插 · Esc 返回</span>
           <span class="sub-chord">
             <kbd>{leaderKey}</kbd><kbd>{activeGroup.key}</kbd>
           </span>
@@ -220,12 +221,12 @@
                     onInsertSnippet?.(snip);
                   }}
                 >
-                  <span class="tile-math">
-                    {@html renderLatexPreview(snip.latex, false)}
-                  </span>
                   <kbd class="tile-key" class:hot={Boolean(snip.key) && leaderActive}>
                     {snip.key || '·'}
                   </kbd>
+                  <span class="tile-math" use:fitMath={snip.latex}>
+                    {@html renderLatexPreview(snip.latex, false)}
+                  </span>
                 </button>
               {/each}
             </div>
@@ -238,6 +239,7 @@
           {:else}
             <div class="sub-grid is-wide">
               {#each customCommands as cmd (cmd.id)}
+                {@const preview = commandPreviewLatex(cmd.latex)}
                 <button
                   type="button"
                   class="sub-tile"
@@ -245,19 +247,24 @@
                   onmousedown={(e) => e.preventDefault()}
                   onclick={() => pickCommand(cmd.id)}
                 >
-                  <span class="tile-math">
-                    {@html renderLatexPreview(commandPreviewLatex(cmd.latex), false)}
-                  </span>
                   <kbd class="tile-key" class:hot={Boolean(cmd.key) && leaderActive}>
                     {cmd.key || '·'}
                   </kbd>
+                  <span class="tile-math" use:fitMath={preview}>
+                    {@html renderLatexPreview(preview, false)}
+                  </span>
                 </button>
               {/each}
             </div>
           {/if}
         {:else}
-          <div class="sub-grid" class:is-matrix={activeCategory === 'matrix'}>
+          <div
+            class="sub-grid"
+            class:is-matrix={activeCategory === 'matrix'}
+            class:is-greek={activeCategory === 'greek'}
+          >
             {#each subCommands as cmd (cmd.id)}
+              {@const preview = commandPreviewLatex(cmd.latex)}
               {@const shorthand = cmd.shorthand ?? SHORTHAND_BY_COMMAND_ID.get(cmd.id)}
               {@const isDefault =
                 pendingDefaultId === cmd.id ||
@@ -270,10 +277,10 @@
                 onmousedown={(e) => e.preventDefault()}
                 onclick={() => pickCommand(cmd.id)}
               >
-                <span class="tile-math" class:is-matrix={activeCategory === 'matrix'}>
-                  {@html renderLatexPreview(commandPreviewLatex(cmd.latex), false)}
-                </span>
                 <kbd class="tile-key" class:hot={leaderActive}>{cmd.keys[1] ?? cmd.keys[0]}</kbd>
+                <span class="tile-math" use:fitMath={preview}>
+                  {@html renderLatexPreview(preview, false)}
+                </span>
               </button>
             {/each}
           </div>
@@ -292,8 +299,10 @@
               onmousedown={(e) => e.preventDefault()}
               onclick={() => pickCommand(item.id)}
             >
-              <span class="tile-math">{@html renderLatexPreview(item.preview, false)}</span>
               <kbd class="tile-key" class:hot={leaderActive && !leaderPrefix}>{item.key}</kbd>
+              <span class="tile-math" use:fitMath={item.preview}>
+                {@html renderLatexPreview(item.preview, false)}
+              </span>
             </button>
           {/each}
         </div>
@@ -311,10 +320,12 @@
               onmousedown={(e) => e.preventDefault()}
               onclick={() => clickCategory(grp)}
             >
-              <span class="tile-math">{@html renderLatexPreview(grp.preview, false)}</span>
               <kbd class="tile-key" class:hot={leaderActive && (!leaderPrefix || leaderPrefix === grp.key)}>
                 {grp.key}
               </kbd>
+              <span class="tile-math" use:fitMath={grp.preview}>
+                {@html renderLatexPreview(grp.preview, false)}
+              </span>
             </button>
           {/each}
         </div>
@@ -327,12 +338,12 @@
   /* Fixed in-flow bottom dock: NEVER floats over or obstructs the 2D formula canvas above! */
   .ribbon-dock {
     width: 100%;
-    height: 162px;
-    flex: 0 0 162px;
+    height: 176px;
+    flex: 0 0 176px;
     display: flex;
     justify-content: center;
     align-items: stretch;
-    padding: 6px 14px 8px;
+    padding: 7px 14px 8px;
     box-sizing: border-box;
     background: var(--ms-chrome);
     border-top: 1px solid var(--ms-border-subtle);
@@ -369,12 +380,12 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 6px;
     width: 100%;
   }
 
   .ribbon-sep {
-    width: min(700px, 88%);
+    width: min(740px, 88%);
     height: 1px;
     background: var(--ms-border-subtle);
     flex-shrink: 0;
@@ -382,20 +393,19 @@
 
   .ribbon-tile {
     position: relative;
-    width: 54px;
-    height: 46px;
-    padding: 3px;
+    width: 58px;
+    height: 50px;
+    padding: 0;
     border: 1px solid var(--ms-border-subtle);
     border-radius: 8px;
     background: var(--ms-tile);
     color: var(--ms-fg);
     cursor: pointer;
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    gap: 2px;
+    align-items: stretch;
+    justify-content: center;
     flex-shrink: 0;
+    overflow: hidden;
     box-sizing: border-box;
     transition:
       background-color 100ms var(--ms-ease-out),
@@ -409,14 +419,14 @@
   }
 
   .ribbon-tile:active {
-    transform: scale(0.95);
+    transform: scale(0.96);
   }
 
   .ribbon-tile.is-category::after {
     content: '';
     position: absolute;
-    top: 4px;
-    right: 4px;
+    top: 5px;
+    right: 5px;
     width: 3.5px;
     height: 3.5px;
     border-radius: 50%;
@@ -431,7 +441,7 @@
     display: flex;
     flex-direction: column;
     min-height: 0;
-    gap: 5px;
+    gap: 6px;
   }
 
   .sub-head {
@@ -520,40 +530,48 @@
     font-size: 12px;
   }
 
+  /* Structure categories (c, z, a, h, y, o, x, q — 13..26 items): 62×54px fits in <=2 rows at 900px+ */
   .sub-grid {
     flex: 1 1 auto;
     min-height: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, 54px);
-    grid-auto-rows: 36px;
-    gap: 4px;
+    grid-template-columns: repeat(auto-fill, 62px);
+    grid-auto-rows: 54px;
+    gap: 5px;
     justify-content: center;
     align-content: center;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
 
-  .sub-grid.is-matrix,
-  .sub-grid.is-wide {
-    grid-template-columns: repeat(auto-fill, 86px);
-    grid-auto-rows: 52px;
+  /* Greek (36 short single glyphs): 54×40px fits in 2 rows at 1280px, 3 rows at 900px with zero scroll */
+  .sub-grid.is-greek {
+    grid-template-columns: repeat(auto-fill, 54px);
+    grid-auto-rows: 40px;
     gap: 5px;
   }
 
+  /* Matrix / Custom / Snippets (17 matrices): 90×58px fits in 2 rows at 900px+ with zero scroll */
+  .sub-grid.is-matrix,
+  .sub-grid.is-wide {
+    grid-template-columns: repeat(auto-fill, 90px);
+    grid-auto-rows: 58px;
+    gap: 6px;
+  }
+
   .sub-tile {
+    position: relative;
     width: 100%;
     height: 100%;
-    padding: 2px 3px;
+    padding: 0;
     border: 1px solid var(--ms-border-subtle);
-    border-radius: 7px;
+    border-radius: 8px;
     background: var(--ms-tile);
     color: var(--ms-fg);
     cursor: pointer;
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1px;
+    align-items: stretch;
+    justify-content: center;
     overflow: hidden;
     box-sizing: border-box;
     transition:
@@ -568,63 +586,79 @@
   }
 
   .sub-tile:active {
-    transform: scale(0.95);
+    transform: scale(0.96);
   }
 
   .sub-tile.is-default {
-    border-color: var(--ms-accent);
-    background: color-mix(in srgb, var(--ms-accent-soft) 65%, var(--ms-tile));
+    border-color: color-mix(in srgb, var(--ms-accent) 72%, var(--ms-border));
+    background: color-mix(in srgb, var(--ms-accent-soft) 50%, var(--ms-tile));
   }
 
+  /* Dedicated math body with top clearance strictly below the subtle corner keycap */
   .tile-math {
     width: 100%;
-    flex: 1 1 auto;
-    min-height: 0;
+    height: 100%;
+    padding: 14px 4px 4px;
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 13px;
+    font-size: 13.5px;
     line-height: 1;
     color: var(--ms-fg);
     overflow: hidden;
   }
 
   .ribbon-tile .tile-math {
+    padding: 13px 4px 4px;
     font-size: 14.5px;
+  }
+
+  .sub-grid.is-greek .tile-math {
+    padding: 11px 4px 3px;
+    font-size: 14px;
+  }
+
+  .sub-grid.is-matrix .tile-math,
+  .sub-grid.is-wide .tile-math {
+    padding: 14px 5px 4px;
+    font-size: 11px;
   }
 
   .tile-math :global(.katex) {
     font-size: 1em;
-  }
-
-  .tile-math.is-matrix :global(.katex) {
-    font-size: 10px;
-    transform: scale(0.62);
-    transform-origin: center center;
-  }
-
-  .tile-key {
-    min-width: 15px;
-    height: 13px;
-    padding: 0 3px;
-    border-radius: 3px;
-    background: var(--ms-keycap-bg);
-    border: 1px solid var(--ms-keycap-border);
-    box-shadow: var(--ms-keycap-shadow);
-    color: var(--ms-keycap-fg);
-    font-family: var(--ms-font-mono);
-    font-size: 9.5px;
-    font-weight: 700;
-    line-height: 11px;
-    text-align: center;
     flex-shrink: 0;
-    transition: background-color 80ms ease, color 80ms ease, border-color 80ms ease;
+  }
+
+  /* Quiet, refined corner keycap — zero bulky blue boxes competing with math structures */
+  .tile-key {
+    position: absolute;
+    top: 3px;
+    left: 5px;
+    padding: 0 2px;
+    border: none;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--ms-fg-faint);
+    font-family: var(--ms-font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 12px;
+    pointer-events: none;
+    z-index: 1;
+    transition: background-color 80ms ease, color 80ms ease;
+  }
+
+  .ribbon-tile:hover .tile-key,
+  .sub-tile:hover .tile-key {
+    color: var(--ms-fg-muted);
   }
 
   .tile-key.hot {
-    background: var(--ms-accent);
-    border-color: var(--ms-accent);
-    color: var(--ms-accent-fg);
-    box-shadow: none;
+    left: 4px;
+    padding: 0 4px;
+    background: var(--ms-accent-soft);
+    color: var(--ms-accent);
+    font-weight: 700;
   }
 </style>
